@@ -1,6 +1,7 @@
 const ID_BYTES = 16;
 const EXTENSION_ORIGIN_PREFIX = "chrome-extension://";
 const ID_PATTERN = /^\/([A-Za-z0-9_-]{22})$/;
+const REPO_URL = "https://github.com/BurgrLada/quickshare-page-snapshot";
 
 // Snapshots are third-party markup on our origin: no scripts, no indexing, no referrer leaks.
 const VIEW_HEADERS = {
@@ -62,6 +63,10 @@ async function create(request, env, origin) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/" && (request.method === "GET" || request.method === "HEAD")) {
+      return Response.redirect(REPO_URL, 302);
+    }
+
     if (!env.UPLOAD_TOKEN) return new Response("UPLOAD_TOKEN is not set", { status: 500 });
 
     if (url.pathname === "/api/pages" && request.method === "OPTIONS") {
